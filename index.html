@@ -145,6 +145,15 @@
       display: block;
       background: #020617;
     }
+    .vid-status {
+      position: absolute; top: 12px; left: 12px; z-index: 2;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(2, 6, 23, 0.8); color: #99f6e4;
+      font-size: 11px; font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      pointer-events: none;
+    }
+    .vid-status.hidden { display: none; }
     .fav-btn {
       position: absolute; top: 12px; right: 12px; z-index: 2;
       width: 38px; height: 38px; border-radius: 999px; border: 0;
@@ -215,6 +224,43 @@
     .preview-box img,
     .preview-box video {
       width: 72px; height: 52px; object-fit: contain; border-radius: 6px; display: block; background: var(--bg);
+    }
+    .progress-wrap {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .progress-wrap.show { display: block; }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .progress-pct {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: #14b8a6;
+      transition: width 0.15s ease;
     }
     .btn-primary {
       padding: 10px 16px; border-radius: 10px; border: 0;
@@ -343,6 +389,17 @@
           <input id="pVideoUrl" type="url" placeholder="https://youtube.com/watch?v=... or https://.../video.mp4" />
         </div>
 
+        <!-- Upload Progress Bar (%) -->
+        <div class="progress-wrap" id="uploadProgressWrap" aria-live="polite">
+          <div class="progress-head">
+            <span id="uploadProgressLabel">Uploading video...</span>
+            <span class="progress-pct" id="uploadProgressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="uploadProgressFill"></div>
+          </div>
+        </div>
+
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
           <button type="button" class="btn-ghost" id="cancelAddBtn">Cancel</button>
           <button type="submit" class="btn-primary" id="uploadBtn">Upload Player</button>
@@ -381,7 +438,7 @@
     import {
       getStorage,
       ref,
-      uploadBytes,
+      uploadBytesResumable,
       getDownloadURL,
       deleteObject
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
@@ -415,6 +472,7 @@
     let pendingVideoFile = null;
     let pendingVideoPreviewUrl = "";
     let pendingDeleteItem = null;
+    let activeUploadTask = null;
 
     function isSafeImageUrl(url) {
       if (!url) return false;
@@ -469,6 +527,24 @@
       } catch {
         return val.toLocaleString("en-US") + " " + cur;
       }
+    }
+
+    function setUploadProgress(percent, labelText) {
+      const wrap = document.getElementById("uploadProgressWrap");
+      const safePct = Math.max(0, Math.min(100, Math.round(percent)));
+      wrap.classList.add("show");
+      document.getElementById("uploadProgressPct").textContent = safePct + "%";
+      document.getElementById("uploadProgressFill").style.width = safePct + "%";
+      if (labelText) {
+        document.getElementById("uploadProgressLabel").textContent = labelText;
+      }
+    }
+
+    function resetUploadProgress() {
+      document.getElementById("uploadProgressWrap").classList.remove("show");
+      document.getElementById("uploadProgressPct").textContent = "0%";
+      document.getElementById("uploadProgressFill").style.width = "0%";
+      document.getElementById("uploadProgressLabel").textContent = "Uploading video...";
     }
 
     function readImg(file) {
@@ -623,6 +699,37 @@
       }
     }
 
+    function attachVideoProgressBadge(video, badge) {
+      function updateBuffered() {
+        if (!video.duration || !Number.isFinite(video.duration) || !video.buffered.length) {
+          badge.textContent = "Loading...";
+          return;
+        }
+        const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+        const pct = Math.max(0, Math.min(100, Math.round((bufferedEnd / video.duration) * 100)));
+        badge.textContent = pct >= 100 ? "Ready 100%" : "Loading " + pct + "%";
+        if (pct >= 100 && !video.paused) {
+          badge.classList.add("hidden");
+        }
+      }
+      video.addEventListener("loadstart", () => {
+        badge.textContent = "Loading 0%";
+        badge.classList.remove("hidden");
+      });
+      video.addEventListener("progress", updateBuffered);
+      video.addEventListener("waiting", () => {
+        updateBuffered();
+        badge.classList.remove("hidden");
+      });
+      video.addEventListener("canplay", () => {
+        updateBuffered();
+        setTimeout(() => {
+          if (video.readyState >= 3) badge.classList.add("hidden");
+        }, 600);
+      });
+      video.addEventListener("playing", () => badge.classList.add("hidden"));
+    }
+
     function render() {
       const saved = getSaved();
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -706,13 +813,19 @@
             iframe.allowFullscreen = true;
             media.appendChild(iframe);
           } else {
+            const statusBadge = document.createElement("span");
+            statusBadge.className = "vid-status";
+            statusBadge.textContent = "Loading 0%";
+
             const video = document.createElement("video");
             video.src = item.videoUrl;
             video.controls = true;
             video.playsInline = true;
             video.preload = "metadata";
             if (item.imageUrl) video.poster = item.imageUrl;
+            attachVideoProgressBadge(video, statusBadge);
             video.onerror = () => {
+              statusBadge.classList.add("hidden");
               media.classList.remove("has-video");
               video.remove();
               if (item.imageUrl) {
@@ -725,7 +838,7 @@
                 media.insertBefore(document.createTextNode(item.category || "Player"), fav);
               }
             };
-            media.appendChild(video);
+            media.append(video, statusBadge);
           }
         } else if (item.imageUrl) {
           media.classList.add("has-img");
@@ -802,10 +915,15 @@
     const delModal = document.getElementById("delModal");
 
     function closeAdd() {
+      if (activeUploadTask) {
+        activeUploadTask.cancel();
+        activeUploadTask = null;
+      }
       addModal.classList.remove("open");
       document.getElementById("addForm").reset();
       clearSelectedImage();
       clearSelectedVideo();
+      resetUploadProgress();
       showErr("addErr", "");
     }
     function closeDel() {
@@ -835,6 +953,7 @@
     document.getElementById("addForm").onsubmit = async (e) => {
       e.preventDefault();
       showErr("addErr", "");
+      resetUploadProgress();
       const btn = document.getElementById("uploadBtn");
       btn.disabled = true;
       btn.textContent = "Uploading...";
@@ -856,20 +975,50 @@
 
         let finalVideoUrl = videoUrlInput;
         if (pendingVideoFile) {
-          btn.textContent = "Uploading video...";
+          setUploadProgress(0, "Starting video upload...");
           const safeName = pendingVideoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60);
           const storageRef = ref(storage, "videos/" + currentUser.uid + "/" + Date.now() + "_" + safeName);
-          try {
-            await uploadBytes(storageRef, pendingVideoFile, {
+
+          finalVideoUrl = await new Promise((resolve, reject) => {
+            const task = uploadBytesResumable(storageRef, pendingVideoFile, {
               contentType: pendingVideoFile.type || "video/mp4"
             });
-            finalVideoUrl = await getDownloadURL(storageRef);
-          } catch {
-            throw new Error("Video upload failed. Enable Firebase Storage & Storage Rules, or paste a Video URL.");
-          }
-          btn.textContent = "Saving player...";
+            activeUploadTask = task;
+
+            task.on(
+              "state_changed",
+              (snapshot) => {
+                const pct = snapshot.totalBytes > 0
+                  ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
+                  : 0;
+                const doneMb = (snapshot.bytesTransferred / (1024 * 1024)).toFixed(1);
+                const totalMb = (snapshot.totalBytes / (1024 * 1024)).toFixed(1);
+                setUploadProgress(pct, "Uploading video (" + doneMb + " / " + totalMb + " MB)");
+                btn.textContent = "Uploading " + pct + "%";
+              },
+              (err) => {
+                activeUploadTask = null;
+                if (err && err.code === "storage/canceled") {
+                  reject(new Error("Upload canceled."));
+                } else {
+                  reject(new Error("Video upload failed. Enable Firebase Storage & Storage Rules, or paste a Video URL."));
+                }
+              },
+              async () => {
+                activeUploadTask = null;
+                try {
+                  setUploadProgress(100, "Finalizing video...");
+                  resolve(await getDownloadURL(task.snapshot.ref));
+                } catch {
+                  reject(new Error("Could not get uploaded video link."));
+                }
+              }
+            );
+          });
         }
 
+        setUploadProgress(100, "Saving player...");
+        btn.textContent = "Saving...";
         const idToken = await currentUser.getIdToken();
         const fields = {
           name: { stringValue: document.getElementById("pName").value.trim() },
@@ -897,8 +1046,12 @@
         closeAdd();
         await loadProducts();
       } catch (err) {
-        showErr("addErr", err.message);
+        if (err && err.message !== "Upload canceled.") {
+          showErr("addErr", err.message);
+        }
+        resetUploadProgress();
       } finally {
+        activeUploadTask = null;
         btn.disabled = false;
         btn.textContent = "Upload Player";
       }
