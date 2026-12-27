@@ -14,7 +14,7 @@
     "@type": "WebSite",
     "name": "Z Players",
     "alternateName": ["Z Players Gallery", "Z Player Upload"],
-    "url": "https://andu5.github.io/E-zede/"
+    "url": "https://andu5.github.io/F-sport/"
   }
   </script>
   <style>
@@ -58,8 +58,8 @@
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--text); text-decoration: none; white-space: nowrap; }
     .brand-icon {
       width: 36px; height: 36px; border-radius: 10px;
       background: #2dd4bf; color: #020617;
@@ -69,8 +69,18 @@
       width: 40px; height: 40px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
       font-size: 19px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
     }
-    .header-actions { display: flex; gap: 10px; }
+    .auth-btn {
+      height: 40px; padding: 0 14px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .auth-btn.signed-in {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
 
     .hero {
       margin-top: 18px;
@@ -214,8 +224,9 @@
 <body>
   <header>
     <div class="container header-inner">
-      <a href="#top" class="brand"><span class="brand-icon">f</span> Players</a>
+      <a href="#top" class="brand"><span class="brand-icon">P</span>Z Players</a>
       <div class="header-actions">
+        <button type="button" class="auth-btn" id="authBtn">Sign in</button>
         <button type="button" class="icon-btn" id="openAddBtn" aria-label="Add player">+</button>
         <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
       </div>
@@ -304,7 +315,7 @@
     </div>
   </div>
 
-  <!-- Delete Player Modal (Owner Only) -->
+  <!-- Delete Player Modal (Owner or Admin) -->
   <div class="backdrop" id="delModal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
     <div class="modal">
       <div class="modal-head">
@@ -322,12 +333,35 @@
     </div>
   </div>
 
-  <script>
-    const DB_URL = "https:" + "//firestore." + "googleapis." + "com/v1/projects/e-zede/databases/(default)/documents/products";
-    const SAVED_KEY = "eshop_saved_v1";
-    const OWNER_KEY = "zplayers_owner_id_v1";
-    const OWNED_KEY = "zplayers_owned_ids_v1";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
+    const firebaseConfig = {
+      apiKey: "AIzaSyAG7if63v19P4YmnHPzeq76xCco0EkUMag",
+      authDomain: "e-zede.firebaseapp.com",
+      projectId: "e-zede",
+      storageBucket: "e-zede.firebasestorage.app",
+      messagingSenderId: "1662889702",
+      appId: "1:1662889702:web:30d6bfe27f8c18e184d527",
+      measurementId: "G-RFK0W36BZ9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    const DB_URL = "https://firestore.googleapis.com/v1/projects/e-zede/databases/(default)/documents/products";
+    const SAVED_KEY = "eshop_saved_v1";
+    const ADMIN_EMAIL = "anduag74@gmail.com";
+
+    let currentUser = null;
     let allItems = [];
     let isLoading = true;
     let activeTab = "home";
@@ -335,28 +369,15 @@
     let pendingImgData = "";
     let pendingDeleteItem = null;
 
-    function getOwnerId() {
-      try {
-        let id = localStorage.getItem(OWNER_KEY);
-        if (!id) {
-          id = (crypto.randomUUID ? crypto.randomUUID() : ("owner_" + Date.now() + "_" + Math.random().toString(36).slice(2)));
-          localStorage.setItem(OWNER_KEY, id);
-        }
-        return id;
-      } catch {
-        return "";
-      }
+    function isSafeImageUrl(url) {
+      if (!url) return false;
+      return url.startsWith("https://") || url.startsWith("data:image/");
     }
-    const CURRENT_OWNER_ID = getOwnerId();
 
-    function getOwnedIds() {
-      try { return JSON.parse(localStorage.getItem(OWNED_KEY) || "[]"); } catch { return []; }
-    }
-    function setOwnedIds(list) {
-      try { localStorage.setItem(OWNED_KEY, JSON.stringify(list)); } catch {}
-    }
     function canDeleteItem(item) {
-      return (CURRENT_OWNER_ID && item.ownerId === CURRENT_OWNER_ID) || getOwnedIds().includes(item.id);
+      if (!currentUser) return false;
+      const isAdmin = currentUser.emailVerified && currentUser.email === ADMIN_EMAIL;
+      return isAdmin || Boolean(item.ownerId && item.ownerId === currentUser.uid);
     }
 
     function getSaved() {
@@ -413,6 +434,37 @@
       document.getElementById("previewBox").classList.remove("show");
     }
 
+    function updateAuthUI() {
+      const btn = document.getElementById("authBtn");
+      if (currentUser) {
+        btn.textContent = "Sign out";
+        btn.title = currentUser.email || "Signed in";
+        btn.classList.add("signed-in");
+      } else {
+        btn.textContent = "Sign in";
+        btn.title = "Sign in with Google";
+        btn.classList.remove("signed-in");
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      updateAuthUI();
+      render();
+    });
+
+    document.getElementById("authBtn").onclick = async () => {
+      try {
+        if (currentUser) {
+          await signOut(auth);
+        } else {
+          await signInWithPopup(auth, googleProvider);
+        }
+      } catch (err) {
+        alert(err.message || "Sign in failed.");
+      }
+    };
+
     document.getElementById("pImg").addEventListener("change", async (e) => {
       showErr("addErr", "");
       const file = e.target.files && e.target.files[0];
@@ -438,6 +490,7 @@
         const docs = data.documents || [];
         allItems = docs.map(d => {
           const f = d.fields || {};
+          const rawUrl = f.imageUrl ? f.imageUrl.stringValue : "";
           return {
             id: d.name.split("/").pop(),
             name: f.name ? f.name.stringValue : "",
@@ -445,7 +498,7 @@
             currency: f.currency ? f.currency.stringValue : "ETB",
             category: f.category ? f.category.stringValue : "Player",
             definition: f.definition ? f.definition.stringValue : "",
-            imageUrl: f.imageUrl ? f.imageUrl.stringValue : "",
+            imageUrl: isSafeImageUrl(rawUrl) ? rawUrl : "",
             ownerId: f.ownerId ? f.ownerId.stringValue : "",
             createdAt: f.createdAt ? Number(f.createdAt.integerValue || f.createdAt.doubleValue || 0) : 0
           };
@@ -507,7 +560,7 @@
         empty.className = "empty";
         empty.textContent = activeTab === "saved"
           ? "No saved players yet."
-          : "No players yet. Tap + above to upload one.";
+          : "No players yet. Sign in and tap + above to upload one.";
         grid.appendChild(empty);
         return;
       }
@@ -562,10 +615,9 @@
         const price = document.createElement("span");
         price.className = "price";
         price.textContent = formatMoney(item.price, item.currency);
-
         foot.append(price);
 
-        // Only the owner who uploaded this picture can delete it
+        // Owner or Admin (server Rules enforce real permission)
         if (canDeleteItem(item)) {
           const delBtn = document.createElement("button");
           delBtn.type = "button";
@@ -617,7 +669,16 @@
       pendingDeleteItem = null;
     }
 
-    document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
+    document.getElementById("openAddBtn").onclick = async () => {
+      if (!currentUser) {
+        try {
+          await signInWithPopup(auth, googleProvider);
+        } catch {
+          return;
+        }
+      }
+      addModal.classList.add("open");
+    };
     document.getElementById("closeAddBtn").onclick = closeAdd;
     document.getElementById("cancelAddBtn").onclick = closeAdd;
     document.getElementById("closeDelBtn").onclick = closeDel;
@@ -632,10 +693,22 @@
       btn.disabled = true;
       btn.textContent = "Uploading...";
       try {
-        const finalImg = pendingImgData || document.getElementById("pImgUrl").value.trim();
+        if (!currentUser) {
+          throw new Error("Please sign in with Google first.");
+        }
+        const urlInput = document.getElementById("pImgUrl").value.trim();
+        if (!pendingImgData && urlInput && !urlInput.startsWith("https://")) {
+          throw new Error("Image URL must start with https://");
+        }
+        const finalImg = pendingImgData || urlInput;
+        const idToken = await currentUser.getIdToken();
+
         const res = await fetch(DB_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + idToken
+          },
           body: JSON.stringify({
             fields: {
               name: { stringValue: document.getElementById("pName").value.trim() },
@@ -644,18 +717,12 @@
               category: { stringValue: document.getElementById("pCat").value.trim() || "Player" },
               definition: { stringValue: document.getElementById("pDef").value.trim() },
               imageUrl: { stringValue: finalImg },
-              ownerId: { stringValue: CURRENT_OWNER_ID },
+              ownerId: { stringValue: currentUser.uid },
               createdAt: { integerValue: String(Date.now()) }
             }
           })
         });
-        if (!res.ok) throw new Error("Upload failed (check Firebase permissions).");
-        const created = await res.json();
-        const createdId = created && created.name ? created.name.split("/").pop() : "";
-        if (createdId) {
-          const owned = getOwnedIds();
-          if (!owned.includes(createdId)) setOwnedIds([...owned, createdId]);
-        }
+        if (!res.ok) throw new Error("Upload failed (check sign-in or Firestore Rules).");
         closeAdd();
         await loadProducts();
       } catch (err) {
@@ -670,13 +737,18 @@
       e.preventDefault();
       showErr("delErr", "");
       try {
-        if (!pendingDeleteItem || !canDeleteItem(pendingDeleteItem)) {
-          throw new Error("Only the owner can delete this player.");
+        if (!currentUser || !pendingDeleteItem || !canDeleteItem(pendingDeleteItem)) {
+          throw new Error("Only the owner or admin can delete this player.");
         }
         const targetId = pendingDeleteItem.id;
-        const res = await fetch(DB_URL + "/" + targetId, { method: "DELETE" });
-        if (!res.ok) throw new Error("Delete failed (check Firebase permissions).");
-        setOwnedIds(getOwnedIds().filter(id => id !== targetId));
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(DB_URL + "/" + targetId, {
+          method: "DELETE",
+          headers: {
+            "Authorization": "Bearer " + idToken
+          }
+        });
+        if (!res.ok) throw new Error("Delete failed (check ownership or Firestore Rules).");
         setSaved(getSaved().filter(id => id !== targetId));
         closeDel();
         await loadProducts();
