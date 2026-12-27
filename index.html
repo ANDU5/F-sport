@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z Players | Player Photo Gallery</title>
+  <meta property="og:site_name" content="Z Players" />
+  <meta property="og:title" content="Z Players" />
+  <meta name="description" content="Z Players - Upload, browse, and view player photos, values, and profiles." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Z Players",
+    "alternateName": ["Z Players Gallery", "Z Player Upload"],
+    "url": "https://andu5.github.io/E-zede/"
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --header: rgba(255, 255, 255, 0.94);
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0f766e;
+      --pill-active-bg: #0f172a;
+      --pill-active-fg: #ffffff;
+    }
+    html.dark {
+      --bg: #0c1322;
+      --header: rgba(12, 19, 34, 0.94);
+      --surface: #141d31;
+      --surface-alt: #11192c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #24314a;
+      --accent: #2dd4bf;
+      --pill-active-bg: #ffffff;
+      --pill-active-fg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 18px; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--header);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: #2dd4bf; color: #020617;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 19px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .header-actions { display: flex; gap: 10px; }
+
+    .hero {
+      margin-top: 18px;
+      border-radius: 22px;
+      padding: 26px 24px;
+      background: linear-gradient(135deg, #0f2937 0%, #0e3f49 52%, #0d7367 100%);
+      color: #ffffff;
+    }
+    .hero-kicker { font-size: 12px; color: #99f6e4; margin: 0; font-weight: 500; }
+    .hero h1 { margin: 8px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; }
+    .hero p { margin: 0; font-size: 14px; color: #e2e8f0; }
+
+    .search {
+      width: 100%; margin-top: 18px;
+      padding: 13px 16px; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-size: 15px;
+    }
+    .cats { display: flex; gap: 10px; overflow-x: auto; margin-top: 14px; padding-bottom: 4px; }
+    .cat-btn {
+      padding: 9px 18px; border-radius: 999px; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .cat-btn.active { background: var(--pill-active-bg); color: var(--pill-active-fg); border-color: transparent; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+    .sort {
+      padding: 8px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); font-size: 14px;
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .media {
+      position: relative; aspect-ratio: 4 / 3;
+      background: linear-gradient(135deg, #132238, #123743, #0f766e);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+      font-weight: 700; font-size: 18px; overflow: hidden; text-align: center; padding: 12px;
+    }
+    .media.has-img {
+      padding: 0;
+      aspect-ratio: auto;
+      background: var(--surface-alt);
+    }
+    .media img {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
+      display: block;
+    }
+    .fav-btn {
+      position: absolute; top: 12px; right: 12px;
+      width: 38px; height: 38px; border-radius: 999px; border: 0;
+      background: rgba(255,255,255,0.95); color: #0f172a; font-size: 18px; cursor: pointer;
+    }
+    .fav-btn.saved { color: #0f766e; }
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+    .card-meta { font-size: 12px; color: var(--muted); }
+    .card-title { margin: 6px 0 0; font-size: 16px; font-weight: 600; }
+    .card-def { margin: 6px 0 0; font-size: 14px; color: var(--muted); white-space: pre-line; }
+    .card-foot {
+      margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .price { font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .del-btn {
+      background: none; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 6px;
+    }
+    .del-btn:hover { color: #ef4444; }
+    .empty {
+      grid-column: 1 / -1; text-align: center; padding: 48px 20px;
+      border: 1px dashed var(--border); border-radius: 18px; color: var(--muted);
+    }
+
+    /* Bottom nav: ONLY Players, Search, Saved */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 20;
+      background: var(--header); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+    }
+    .nav-btn {
+      background: none; border: 0; color: var(--muted);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    }
+    .nav-btn.active { color: var(--accent); }
+
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .field { margin-bottom: 12px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      font-family: inherit; font-size: 14px;
+    }
+    .preview-box {
+      display: none; align-items: center; gap: 12px; margin-top: 8px;
+      padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-alt);
+    }
+    .preview-box.show { display: flex; }
+    .preview-box img { width: 64px; height: 48px; object-fit: contain; border-radius: 6px; display: block; background: var(--bg); }
+    .btn-primary {
+      padding: 10px 16px; border-radius: 10px; border: 0;
+      background: #14b8a6; color: #020617; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: transparent; color: var(--text); cursor: pointer;
+    }
+    .btn-danger {
+      padding: 10px 16px; border-radius: 10px; border: 0;
+      background: #dc2626; color: #ffffff; font-weight: 600; cursor: pointer;
+    }
+    .err {
+      display: none; margin-bottom: 12px; padding: 9px 12px; border-radius: 10px;
+      background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; font-size: 13px;
+    }
+    html.dark .err {
+      background: #450a0a; border-color: #991b1b; color: #fecaca;
+    }
+    .err.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <a href="#top" class="brand"><span class="brand-icon">f</span> Players</a>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="openAddBtn" aria-label="Add player">+</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle theme">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero" id="heroCard">
+      <p class="hero-kicker">Player Gallery</p>
+      <h1>Welcome to Z Players</h1>
+      <p>Browse, upload, and view player photos, values, and profiles in one place.</p>
+    </section>
+
+    <input type="search" id="searchInput" class="search" placeholder="Search players..." />
+    <div class="cats" id="catBar"></div>
+
+    <div class="row">
+      <span id="productCount" style="font-size:14px;color:var(--muted);">None</span>
+      <select id="sortSelect" class="sort" aria-label="Sort players">
+        <option value="featured">Featured</option>
+        <option value="price-asc">Value: Low to High</option>
+        <option value="price-desc">Value: High to Low</option>
+      </select>
+    </div>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <!-- Only Players, Search, Saved -->
+  <nav class="bottom-nav" aria-label="Navigation">
+    <button type="button" class="nav-btn active" data-tab="home">⌂<span>Players</span></button>
+    <button type="button" class="nav-btn" data-tab="search">⌕<span>Search</span></button>
+    <button type="button" class="nav-btn" data-tab="saved">♡<span>Saved</span></button>
+  </nav>
+
+  <!-- Add Player Modal -->
+  <div class="backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="addTitle">Add Player</h2>
+        <button type="button" class="btn-ghost" id="closeAddBtn">Close</button>
+      </div>
+      <div class="err" id="addErr" role="alert"></div>
+      <form id="addForm">
+        <div class="field"><label for="pName">Player Name</label><input id="pName" required maxlength="80" /></div>
+        <div class="field-row">
+          <div class="field"><label for="pPrice">Value</label><input id="pPrice" type="number" step="0.01" min="0" required /></div>
+          <div class="field">
+            <label for="pCurrency">Currency</label>
+            <select id="pCurrency">
+              <option value="USD">US Dollar ($)</option>
+              <option value="ETB">Ethiopian Birr (Br)</option>
+              <option value="EUR">Euro (€)</option>
+              <option value="GBP">British Pound (£)</option>
+              <option value="KES">Kenyan Shilling (KSh)</option>
+              <option value="AED">UAE Dirham (AED)</option>
+              <option value="SAR">Saudi Riyal (SAR)</option>
+              <option value="CAD">Canadian Dollar (CA$)</option>
+              <option value="NGN">Nigerian Naira (₦)</option>
+              <option value="INR">Indian Rupee (₹)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="pCat">Category / Position</label><input id="pCat" value="Player" maxlength="40" /></div>
+        <div class="field"><label for="pDef">About Player</label><textarea id="pDef" rows="3" required maxlength="800"></textarea></div>
+        <div class="field">
+          <label for="pImg">Upload Photo</label>
+          <input id="pImg" type="file" accept="image/jpeg,image/png,image/*" />
+          <div class="preview-box" id="previewBox">
+            <img id="previewImg" alt="Preview" />
+            <div style="flex:1;font-size:12px;color:var(--muted);">
+              <div id="previewText">Photo ready</div>
+              <button type="button" class="del-btn" id="clearImgBtn" style="padding:2px 0;">Remove photo</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pImgUrl">Or Image URL</label>
+          <input id="pImgUrl" type="url" placeholder="https://example.com/photo.jpg" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-ghost" id="cancelAddBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="uploadBtn">Upload Player</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Player Modal (Owner Only) -->
+  <div class="backdrop" id="delModal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="delTitle">Delete Player</h2>
+        <button type="button" class="btn-ghost" id="closeDelBtn">Close</button>
+      </div>
+      <div class="err" id="delErr" role="alert"></div>
+      <form id="delForm">
+        <p id="delText" style="margin:0 0 12px;font-size:14px;color:var(--muted);"></p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-ghost" id="cancelDelBtn">Cancel</button>
+          <button type="submit" class="btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https:" + "//firestore." + "googleapis." + "com/v1/projects/e-zede/databases/(default)/documents/products";
+    const SAVED_KEY = "eshop_saved_v1";
+    const OWNER_KEY = "zplayers_owner_id_v1";
+    const OWNED_KEY = "zplayers_owned_ids_v1";
+
+    let allItems = [];
+    let isLoading = true;
+    let activeTab = "home";
+    let activeCat = "All";
+    let pendingImgData = "";
+    let pendingDeleteItem = null;
+
+    function getOwnerId() {
+      try {
+        let id = localStorage.getItem(OWNER_KEY);
+        if (!id) {
+          id = (crypto.randomUUID ? crypto.randomUUID() : ("owner_" + Date.now() + "_" + Math.random().toString(36).slice(2)));
+          localStorage.setItem(OWNER_KEY, id);
+        }
+        return id;
+      } catch {
+        return "";
+      }
+    }
+    const CURRENT_OWNER_ID = getOwnerId();
+
+    function getOwnedIds() {
+      try { return JSON.parse(localStorage.getItem(OWNED_KEY) || "[]"); } catch { return []; }
+    }
+    function setOwnedIds(list) {
+      try { localStorage.setItem(OWNED_KEY, JSON.stringify(list)); } catch {}
+    }
+    function canDeleteItem(item) {
+      return (CURRENT_OWNER_ID && item.ownerId === CURRENT_OWNER_ID) || getOwnedIds().includes(item.id);
+    }
+
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; }
+    }
+    function setSaved(list) {
+      try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    function formatMoney(amount, code) {
+      const val = Number(amount) || 0;
+      const cur = code || "ETB";
+      if (cur === "ETB") return val.toLocaleString("en-US") + " ETB";
+      try {
+        return new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(val);
+      } catch {
+        return val.toLocaleString("en-US") + " " + cur;
+      }
+    }
+
+    function readImg(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height, max = 600;
+            if (w > max || h > max) {
+              if (w >= h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL("image/jpeg", 0.6));
+          };
+          img.onerror = () => reject(new Error("Could not read the photo."));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error("Could not read the file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function showErr(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.toggle("show", Boolean(msg));
+    }
+
+    function clearSelectedImage() {
+      pendingImgData = "";
+      document.getElementById("pImg").value = "";
+      document.getElementById("previewBox").classList.remove("show");
+    }
+
+    document.getElementById("pImg").addEventListener("change", async (e) => {
+      showErr("addErr", "");
+      const file = e.target.files && e.target.files[0];
+      if (!file) return clearSelectedImage();
+      document.getElementById("previewText").textContent = "Preparing photo...";
+      document.getElementById("previewBox").classList.add("show");
+      try {
+        pendingImgData = await readImg(file);
+        document.getElementById("previewImg").src = pendingImgData;
+        document.getElementById("previewText").textContent = "Photo ready";
+      } catch (err) {
+        clearSelectedImage();
+        showErr("addErr", err.message);
+      }
+    });
+
+    document.getElementById("clearImgBtn").onclick = clearSelectedImage;
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(DB_URL);
+        const data = await res.json();
+        const docs = data.documents || [];
+        allItems = docs.map(d => {
+          const f = d.fields || {};
+          return {
+            id: d.name.split("/").pop(),
+            name: f.name ? f.name.stringValue : "",
+            price: f.price ? Number(f.price.doubleValue || f.price.integerValue || 0) : 0,
+            currency: f.currency ? f.currency.stringValue : "ETB",
+            category: f.category ? f.category.stringValue : "Player",
+            definition: f.definition ? f.definition.stringValue : "",
+            imageUrl: f.imageUrl ? f.imageUrl.stringValue : "",
+            ownerId: f.ownerId ? f.ownerId.stringValue : "",
+            createdAt: f.createdAt ? Number(f.createdAt.integerValue || f.createdAt.doubleValue || 0) : 0
+          };
+        }).sort((a, b) => b.createdAt - a.createdAt);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        isLoading = false;
+        render();
+      }
+    }
+
+    function render() {
+      const saved = getSaved();
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      document.getElementById("heroCard").style.display = activeTab === "home" ? "block" : "none";
+
+      const cats = ["All", ...new Set(allItems.map(i => i.category || "Player"))];
+      const catBar = document.getElementById("catBar");
+      catBar.replaceChildren();
+      if (activeTab !== "saved") {
+        cats.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (activeCat === c ? " active" : "");
+          btn.textContent = c;
+          btn.onclick = () => { activeCat = c; render(); };
+          catBar.appendChild(btn);
+        });
+      }
+
+      const filtered = allItems.filter(i => {
+        const okTab = activeTab !== "saved" || saved.includes(i.id);
+        const okCat = activeTab === "saved" || activeCat === "All" || (i.category || "Player") === activeCat;
+        const okQ = !q || i.name.toLowerCase().includes(q) || i.definition.toLowerCase().includes(q);
+        return okTab && okCat && okQ;
+      });
+      if (sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
+      if (sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
+
+      const grid = document.getElementById("grid");
+      grid.replaceChildren();
+
+      if (isLoading) {
+        document.getElementById("productCount").textContent = "Loading...";
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Loading players, please wait...";
+        grid.appendChild(empty);
+        return;
+      }
+
+      document.getElementById("productCount").textContent =
+        filtered.length + (filtered.length === 1 ? " player" : " players");
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = activeTab === "saved"
+          ? "No saved players yet."
+          : "No players yet. Tap + above to upload one.";
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const media = document.createElement("div");
+        media.className = "media";
+        if (item.imageUrl) {
+          media.classList.add("has-img");
+          const img = document.createElement("img");
+          img.src = item.imageUrl;
+          img.alt = item.name;
+          img.onerror = () => {
+            media.classList.remove("has-img");
+            img.remove();
+            media.insertBefore(document.createTextNode(item.category || "Player"), fav);
+          };
+          media.appendChild(img);
+        } else {
+          media.textContent = item.category || "Player";
+        }
+
+        const isSaved = saved.includes(item.id);
+        const fav = document.createElement("button");
+        fav.type = "button";
+        fav.className = "fav-btn" + (isSaved ? " saved" : "");
+        fav.textContent = isSaved ? "♥" : "♡";
+        fav.onclick = () => {
+          const cur = getSaved();
+          setSaved(cur.includes(item.id) ? cur.filter(id => id !== item.id) : [...cur, item.id]);
+          render();
+        };
+        media.appendChild(fav);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        meta.textContent = item.category || "Player";
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = item.name;
+        const def = document.createElement("p");
+        def.className = "card-def";
+        def.textContent = item.definition;
+
+        const foot = document.createElement("div");
+        foot.className = "card-foot";
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = formatMoney(item.price, item.currency);
+
+        foot.append(price);
+
+        // Only the owner who uploaded this picture can delete it
+        if (canDeleteItem(item)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-btn";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => {
+            pendingDeleteItem = item;
+            document.getElementById("delText").textContent = 'Delete "' + item.name + '"?';
+            showErr("delErr", "");
+            document.getElementById("delForm").reset();
+            document.getElementById("delModal").classList.add("open");
+          };
+          foot.append(delBtn);
+        }
+
+        body.append(meta, title, def, foot);
+        card.append(media, body);
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("themeBtn").onclick = () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent = dark ? "☾" : "☀";
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        if (activeTab === "search") document.getElementById("searchInput").focus();
+        render();
+      };
+    });
+
+    const addModal = document.getElementById("addModal");
+    const delModal = document.getElementById("delModal");
+
+    function closeAdd() {
+      addModal.classList.remove("open");
+      document.getElementById("addForm").reset();
+      clearSelectedImage();
+      showErr("addErr", "");
+    }
+    function closeDel() {
+      delModal.classList.remove("open");
+      document.getElementById("delForm").reset();
+      showErr("delErr", "");
+      pendingDeleteItem = null;
+    }
+
+    document.getElementById("openAddBtn").onclick = () => addModal.classList.add("open");
+    document.getElementById("closeAddBtn").onclick = closeAdd;
+    document.getElementById("cancelAddBtn").onclick = closeAdd;
+    document.getElementById("closeDelBtn").onclick = closeDel;
+    document.getElementById("cancelDelBtn").onclick = closeDel;
+    document.getElementById("searchInput").oninput = render;
+    document.getElementById("sortSelect").onchange = render;
+
+    document.getElementById("addForm").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("addErr", "");
+      const btn = document.getElementById("uploadBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      try {
+        const finalImg = pendingImgData || document.getElementById("pImgUrl").value.trim();
+        const res = await fetch(DB_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: {
+              name: { stringValue: document.getElementById("pName").value.trim() },
+              price: { doubleValue: Number(document.getElementById("pPrice").value) },
+              currency: { stringValue: document.getElementById("pCurrency").value || "ETB" },
+              category: { stringValue: document.getElementById("pCat").value.trim() || "Player" },
+              definition: { stringValue: document.getElementById("pDef").value.trim() },
+              imageUrl: { stringValue: finalImg },
+              ownerId: { stringValue: CURRENT_OWNER_ID },
+              createdAt: { integerValue: String(Date.now()) }
+            }
+          })
+        });
+        if (!res.ok) throw new Error("Upload failed (check Firebase permissions).");
+        const created = await res.json();
+        const createdId = created && created.name ? created.name.split("/").pop() : "";
+        if (createdId) {
+          const owned = getOwnedIds();
+          if (!owned.includes(createdId)) setOwnedIds([...owned, createdId]);
+        }
+        closeAdd();
+        await loadProducts();
+      } catch (err) {
+        showErr("addErr", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload Player";
+      }
+    };
+
+    document.getElementById("delForm").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("delErr", "");
+      try {
+        if (!pendingDeleteItem || !canDeleteItem(pendingDeleteItem)) {
+          throw new Error("Only the owner can delete this player.");
+        }
+        const targetId = pendingDeleteItem.id;
+        const res = await fetch(DB_URL + "/" + targetId, { method: "DELETE" });
+        if (!res.ok) throw new Error("Delete failed (check Firebase permissions).");
+        setOwnedIds(getOwnedIds().filter(id => id !== targetId));
+        setSaved(getSaved().filter(id => id !== targetId));
+        closeDel();
+        await loadProducts();
+      } catch (err) {
+        showErr("delErr", err.message);
+      }
+    };
+
+    render();
+    loadProducts();
+  </script>
+</body>
+</html>
