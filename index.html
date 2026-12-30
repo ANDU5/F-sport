@@ -7,7 +7,7 @@
   <meta property="og:site_name" content="Z Players" />
   <meta name="google-site-verification" content="TnBv1ti4sSNguH7Bfq8N98DQ1hh5hdKS3KgCsHqy9Sc" />
   <meta property="og:title" content="Z Players" />
-  <meta name="description" content="Z Players - Upload, browse, and view player photos, values, and profiles." />
+  <meta name="description" content="Z Players - Watch videos, upload, browse, and view player photos and profiles." />
 
   <script type="application/ld+json">
   {
@@ -94,6 +94,279 @@
     .hero h1 { margin: 8px 0 6px; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.12; }
     .hero p { margin: 0; font-size: 14px; color: #e2e8f0; }
 
+    /* Photo Upload Bar inside Upload tab */
+    .upload-bar {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .upload-bar-info { flex: 1; min-width: 200px; }
+    .upload-bar-info h2 { margin: 0 0 2px; font-size: 16px; }
+    .upload-bar-info p { margin: 0; font-size: 13px; color: var(--muted); }
+    .upload-bar-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* Home: Facebook-style Video & Image Feed (NO Like / Comment / Follow buttons) */
+    .feed-wrap {
+      margin: 16px auto 0;
+      max-width: 620px;
+    }
+    .composer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .composer-avatar {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: #2dd4bf; color: #020617;
+      font-weight: 800; font-size: 16px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .composer-input {
+      flex: 1;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .fb-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .fb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .fb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 8px;
+    }
+    .fb-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .fb-avatar {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      color: #ffffff;
+      font-weight: 700; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .fb-author-meta { min-width: 0; }
+    .fb-author-name {
+      font-size: 14px; font-weight: 700; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fb-submeta {
+      font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .fb-badge {
+      font-size: 11px; font-weight: 600;
+      padding: 1px 8px; border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .fb-text {
+      padding: 2px 16px 12px;
+    }
+    .fb-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .fb-caption {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+    .fb-media {
+      position: relative;
+      background: #020617;
+      width: 100%;
+      overflow: hidden;
+    }
+    .fb-media video {
+      width: 100%;
+      max-height: 540px;
+      display: block;
+      background: #020617;
+      object-fit: contain;
+    }
+    .fb-media img {
+      width: 100%;
+      max-height: 560px;
+      display: block;
+      object-fit: contain;
+      background: var(--surface-alt);
+      cursor: zoom-in;
+    }
+    .fb-iframe-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+    }
+    .fb-iframe-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .fb-media-err {
+      padding: 24px 16px;
+      text-align: center;
+      color: #fecaca;
+      background: #1f1420;
+      font-size: 13px;
+    }
+    .fb-media-err a {
+      color: #2dd4bf;
+      font-weight: 600;
+    }
+
+    /* Direct Upload Picker Box & Progress Bar */
+    .upload-drop {
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      background: var(--surface-alt);
+      cursor: pointer;
+    }
+    .upload-drop strong { display: block; font-size: 14px; margin-bottom: 4px; color: var(--text); }
+    .upload-drop span { display: block; font-size: 12px; color: var(--muted); }
+    .upload-drop input[type="file"] { display: none; }
+    .progress-wrap {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .progress-wrap.show { display: block; }
+    .progress-label { font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--accent); }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #14b8a6;
+      transition: width 0.15s ease;
+    }
+    .video-preview-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+    }
+    .video-preview-box.show { display: block; }
+    .video-preview-box video {
+      width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      background: #020617;
+      display: block;
+    }
+    .video-preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .adv-links {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      font-size: 13px;
+    }
+    .adv-links summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .adv-links .field { margin-top: 10px; margin-bottom: 4px; }
+
+    /* Fullscreen Lightbox for Images */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.94);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    .lightbox-bar {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: #ffffff;
+    }
+    .lightbox-title {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .search {
       width: 100%; margin-top: 18px;
       padding: 13px 16px; border-radius: 16px;
@@ -148,24 +421,23 @@
     .card-def { margin: 6px 0 0; font-size: 14px; color: var(--muted); white-space: pre-line; }
     .card-foot {
       margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: flex-end;
     }
-    .price { font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 600; font-variant-numeric: tabular-nums; }
     .del-btn {
-      background: none; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; padding: 4px 6px;
+      background: none; border: 0; color: var(--muted); font-size: 12px; cursor: pointer; padding: 6px 8px; border-radius: 8px;
     }
-    .del-btn:hover { color: #ef4444; }
+    .del-btn:hover { color: #ef4444; background: rgba(239, 68, 68, 0.08); }
     .empty {
       grid-column: 1 / -1; text-align: center; padding: 48px 20px;
       border: 1px dashed var(--border); border-radius: 18px; color: var(--muted);
     }
 
-    /* Bottom nav: ONLY Players, Search, Saved */
+    /* Bottom nav: Home (Videos & Images), Upload (Photo Upload Bar), Search, Saved */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 20;
       background: var(--header); backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr);
+      display: grid; grid-template-columns: repeat(4, 1fr);
     }
     .nav-btn {
       background: none; border: 0; color: var(--muted);
@@ -186,7 +458,6 @@
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-head h2 { margin: 0; font-size: 18px; }
     .field { margin-bottom: 12px; }
-    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; }
     .field input, .field textarea, .field select {
       width: 100%; padding: 10px 12px; border-radius: 10px;
@@ -225,8 +496,7 @@
 <body>
   <header>
     <div class="container header-inner">
-      <a href="#top" class="brand"><span class="brand-icon">f
-      </span>sport</a>
+      <a href="#top" class="brand"><span class="brand-icon">f</span>sport</a>
       <div class="header-actions">
         <button type="button" class="auth-btn" id="authBtn">Sign in</button>
         <button type="button" class="icon-btn" id="openAddBtn" aria-label="Add player">+</button>
@@ -236,35 +506,60 @@
   </header>
 
   <main id="top" class="container">
-    <section class="hero" id="heroCard">
-      <p class="hero-kicker">Player Gallery</p>
-      <h1>Welcome to f sport</h1>
-      <p>Browse, upload, and view player photos, values, and profiles in one place.</p>
+    <!-- Home: Facebook-style Video & Image Feed (NO Like / Comment / Follow buttons) -->
+    <section class="feed-wrap" id="shortsSection">
+      <div class="composer-card">
+        <span class="composer-avatar">f</span>
+        <button type="button" class="composer-input" id="composerTrigger">Upload a video or photo...</button>
+        <button type="button" class="btn-primary" id="openAddShortBtn">Post</button>
+      </div>
+      <div class="fb-feed" id="shortsFeed"></div>
     </section>
 
-    <input type="search" id="searchInput" class="search" placeholder="Search players..." />
-    <div class="cats" id="catBar"></div>
+    <!-- Upload / Search / Saved: Player Photo Gallery -->
+    <div id="gallerySection" style="display:none;">
+      <section class="hero" id="heroCard">
+        <p class="hero-kicker">Player Gallery</p>
+        <h1>Welcome to f sport</h1>
+        <p>Browse, upload, and view player photos and profiles in one place.</p>
+      </section>
 
-    <div class="row">
-      <span id="productCount" style="font-size:14px;color:var(--muted);">None</span>
-      <select id="sortSelect" class="sort" aria-label="Sort players">
-        <option value="featured">Featured</option>
-        <option value="price-asc">Value: Low to High</option>
-        <option value="price-desc">Value: High to Low</option>
-      </select>
+      <section class="upload-bar" id="photoUploadBar">
+        <div class="upload-bar-info">
+          <h2>Photo Upload Bar</h2>
+          <p>Pick a player photo straight from your device or paste an image link.</p>
+        </div>
+        <div class="upload-bar-actions">
+          <button type="button" class="btn-primary" id="quickUploadPhotoBtn">Upload Photo</button>
+          <button type="button" class="btn-ghost" id="quickOpenFormBtn">+ Add</button>
+        </div>
+      </section>
+
+      <input type="search" id="searchInput" class="search" placeholder="Search players..." />
+      <div class="cats" id="catBar"></div>
+
+      <div class="row">
+        <span id="productCount" style="font-size:14px;color:var(--muted);">None</span>
+        <select id="sortSelect" class="sort" aria-label="Sort players">
+          <option value="featured">Featured</option>
+          <option value="newest">Newest</option>
+          <option value="name-asc">Name: A to Z</option>
+        </select>
+      </div>
+
+      <section class="grid" id="grid"></section>
     </div>
-
-    <section class="grid" id="grid"></section>
   </main>
 
-  <!-- Only Players, Search, Saved -->
+  <!-- Navigation bar: Home (Videos & Images), Upload (Photo Upload Bar), Search, Saved -->
   <nav class="bottom-nav" aria-label="Navigation">
-    <button type="button" class="nav-btn active" data-tab="home">⌂<span>Players</span></button>
+    <button type="button" class="nav-btn active" data-tab="home">▶<span>Home</span></button>
+    <button type="button" class="nav-btn" data-tab="upload">⬆<span>Upload</span></button>
     <button type="button" class="nav-btn" data-tab="search">⌕<span>Search</span></button>
     <button type="button" class="nav-btn" data-tab="saved">♡<span>Saved</span></button>
   </nav>
 
-  <!-- Add Player Modal -->
+  <!-- Add Player Modal (Player Value & Currency REMOVED) -->
   <div class="backdrop" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addTitle">
     <div class="modal">
       <div class="modal-head">
@@ -274,24 +569,6 @@
       <div class="err" id="addErr" role="alert"></div>
       <form id="addForm">
         <div class="field"><label for="pName">Player Name</label><input id="pName" required maxlength="80" /></div>
-        <div class="field-row">
-          <div class="field"><label for="pPrice">Value</label><input id="pPrice" type="number" step="0.01" min="0" required /></div>
-          <div class="field">
-            <label for="pCurrency">Currency</label>
-            <select id="pCurrency">
-              <option value="USD">US Dollar ($)</option>
-              <option value="ETB">Ethiopian Birr (Br)</option>
-              <option value="EUR">Euro (€)</option>
-              <option value="GBP">British Pound (£)</option>
-              <option value="KES">Kenyan Shilling (KSh)</option>
-              <option value="AED">UAE Dirham (AED)</option>
-              <option value="SAR">Saudi Riyal (SAR)</option>
-              <option value="CAD">Canadian Dollar (CA$)</option>
-              <option value="NGN">Nigerian Naira (₦)</option>
-              <option value="INR">Indian Rupee (₹)</option>
-            </select>
-          </div>
-        </div>
         <div class="field"><label for="pCat">Category / Position</label><input id="pCat" value="Player" maxlength="40" /></div>
         <div class="field"><label for="pDef">About Player</label><textarea id="pDef" rows="3" required maxlength="800"></textarea></div>
         <div class="field">
@@ -317,11 +594,99 @@
     </div>
   </div>
 
-  <!-- Delete Player Modal (Owner or Admin) -->
+  <!-- Upload Video / Photo Modal (Direct File Upload First) -->
+  <div class="backdrop" id="addShortModal" role="dialog" aria-modal="true" aria-labelledby="addShortTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="addShortTitle">Upload Video / Photo</h2>
+        <button type="button" class="btn-ghost" id="closeAddShortBtn">Close</button>
+      </div>
+      <div class="err" id="addShortErr" role="alert"></div>
+      <form id="addShortForm">
+        <div class="field">
+          <label for="sTitle">Title</label>
+          <input id="sTitle" required maxlength="100" placeholder="Match highlight, goal, or photo..." />
+        </div>
+        <div class="field">
+          <label for="sCat">Category</label>
+          <input id="sCat" value="Highlights" maxlength="40" />
+        </div>
+        <div class="field">
+          <label for="sCaption">Caption (optional)</label>
+          <textarea id="sCaption" rows="2" maxlength="400"></textarea>
+        </div>
+
+        <!-- Primary Direct Video Upload -->
+        <div class="field">
+          <label>Upload Video from Phone</label>
+          <label class="upload-drop" for="sFile">
+            <strong>Tap to Choose Video</strong>
+            <span>MP4, WebM, MOV (up to 100 MB)</span>
+            <input id="sFile" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" />
+          </label>
+          <div class="video-preview-box" id="sVideoPreviewBox">
+            <video id="sVideoPreview" controls playsinline preload="metadata"></video>
+            <div class="video-preview-meta">
+              <span id="sVideoPreviewText">Video selected</span>
+              <button type="button" class="del-btn" id="clearVideoBtn">Remove</button>
+            </div>
+          </div>
+          <div class="progress-wrap" id="uploadProgressWrap">
+            <div class="progress-label" id="uploadProgressText">Uploading video... 0%</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="uploadProgressBar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Photo / Thumbnail Upload -->
+        <div class="field">
+          <label for="sPosterFile">Upload Photo or Video Cover (optional)</label>
+          <input id="sPosterFile" type="file" accept="image/jpeg,image/png,image/*" />
+          <div class="preview-box" id="sPosterPreviewBox">
+            <img id="sPosterPreviewImg" alt="Thumbnail preview" />
+            <div style="flex:1;font-size:12px;color:var(--muted);">
+              <div id="sPosterPreviewText">Photo ready</div>
+              <button type="button" class="del-btn" id="clearPosterBtn" style="padding:2px 0;">Remove photo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional fallback tucked away so users don't have to paste links -->
+        <details class="adv-links">
+          <summary>Advanced: paste a direct HTTPS link instead</summary>
+          <div class="field">
+            <label for="sVideoUrl">HTTPS Video URL</label>
+            <input id="sVideoUrl" type="url" placeholder="https://example.com/clip.mp4" />
+          </div>
+          <div class="field">
+            <label for="sPosterUrl">HTTPS Image URL</label>
+            <input id="sPosterUrl" type="url" placeholder="https://example.com/image.jpg" />
+          </div>
+        </details>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+          <button type="button" class="btn-ghost" id="cancelAddShortBtn">Cancel</button>
+          <button type="submit" class="btn-primary" id="postShortBtn">Upload &amp; Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-bar">
+      <span class="lightbox-title" id="lightboxTitle"></span>
+      <button type="button" class="btn-ghost" id="closeLightboxBtn" style="color:#fff;border-color:rgba(255,255,255,0.4);">Close</button>
+    </div>
+    <img id="lightboxImg" alt="Full view" />
+  </div>
+
+  <!-- Delete Modal (Owner or Admin) -->
   <div class="backdrop" id="delModal" role="dialog" aria-modal="true" aria-labelledby="delTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="delTitle">Delete Player</h2>
+        <h2 id="delTitle">Delete Item</h2>
         <button type="button" class="btn-ghost" id="closeDelBtn">Close</button>
       </div>
       <div class="err" id="delErr" role="alert"></div>
@@ -345,6 +710,11 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
+    // Cloudinary direct phone video upload (configured with your account)
+    const CLOUDINARY_CLOUD_NAME = "x0zsxupi";
+    const CLOUDINARY_UPLOAD_PRESET = "fsport_videos";
+
+    // Your exact E-zede Firebase configuration (UNCHANGED)
     const firebaseConfig = {
       apiKey: "AIzaSyAG7if63v19P4YmnHPzeq76xCco0EkUMag",
       authDomain: "e-zede.firebaseapp.com",
@@ -360,20 +730,89 @@
     const googleProvider = new GoogleAuthProvider();
 
     const DB_URL = "https://firestore.googleapis.com/v1/projects/e-zede/databases/(default)/documents/products";
+    const SHORTS_URL = "https://firestore.googleapis.com/v1/projects/e-zede/databases/(default)/documents/shorts";
     const SAVED_KEY = "eshop_saved_v1";
     const ADMIN_EMAIL = "anduag74@gmail.com";
+    const MAX_FIRESTORE_VIDEO_BYTES = 600 * 1024;
+    const MAX_CLOUDINARY_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB (Cloudinary free plan)
 
     let currentUser = null;
     let allItems = [];
+    let allShorts = [];
     let isLoading = true;
+    let isLoadingShorts = true;
     let activeTab = "home";
     let activeCat = "All";
     let pendingImgData = "";
-    let pendingDeleteItem = null;
+    let pendingPosterData = "";
+    let selectedVideoFile = null;
+    let selectedVideoPreviewUrl = "";
+    let pendingDeleteTarget = null; // { type: "player" | "short", item }
+
+    function isCloudinaryConfigured() {
+      return Boolean(
+        CLOUDINARY_CLOUD_NAME &&
+        CLOUDINARY_UPLOAD_PRESET &&
+        CLOUDINARY_CLOUD_NAME !== "YOUR_CLOUD_NAME"
+      );
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
 
     function isSafeImageUrl(url) {
       if (!url) return false;
       return url.startsWith("https://") || url.startsWith("data:image/");
+    }
+
+    function isSafeVideoUrl(url) {
+      if (!url) return false;
+      if (url.startsWith("https://")) return true;
+      return /^data:video\/(mp4|webm|quicktime|3gpp);base64,/i.test(url);
+    }
+
+    // Keep rendering any older YouTube links already saved in Firestore
+    function getYouTubeEmbedUrl(url) {
+      if (!url || !url.startsWith("https://")) return "";
+      const patterns = [
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/watch\?(?:.*&)?v=([a-zA-Z0-9_-]{11})/,
+        /(?:https?:\/\/)?youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+        /(?:https?:\/\/)?(?:www\.)?youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = url.match(re);
+        if (m && m[1]) return "https://www.youtube.com/embed/" + m[1] + "?playsinline=1&rel=0";
+      }
+      return "";
+    }
+
+    function formatTimeAgo(ts) {
+      if (!ts) return "Just now";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return "Just now";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return diffMin + "m ago";
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return diffHr + "h ago";
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 7) return diffDay + "d ago";
+      try {
+        return new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      } catch {
+        return "";
+      }
+    }
+
+    function parseCreatedAt(field) {
+      if (!field) return 0;
+      if (field.integerValue) return Number(field.integerValue) || 0;
+      if (field.doubleValue) return Number(field.doubleValue) || 0;
+      if (field.timestampValue) return Date.parse(field.timestampValue) || 0;
+      return 0;
     }
 
     function canDeleteItem(item) {
@@ -382,45 +821,88 @@
       return isAdmin || Boolean(item.ownerId && item.ownerId === currentUser.uid);
     }
 
-    function getSaved() {
-      try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; }
+    function getList(key) {
+      try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
     }
-    function setSaved(list) {
-      try { localStorage.setItem(SAVED_KEY, JSON.stringify(list)); } catch {}
-    }
-
-    function formatMoney(amount, code) {
-      const val = Number(amount) || 0;
-      const cur = code || "ETB";
-      if (cur === "ETB") return val.toLocaleString("en-US") + " ETB";
-      try {
-        return new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(val);
-      } catch {
-        return val.toLocaleString("en-US") + " " + cur;
-      }
+    function setList(key, list) {
+      try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
     }
 
-    function readImg(file) {
+    function readImg(file, maxDim = 600, quality = 0.6) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            let w = img.width, h = img.height, max = 600;
-            if (w > max || h > max) {
-              if (w >= h) { h = Math.round(h * max / w); w = max; }
-              else { w = Math.round(w * max / h); h = max; }
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
             }
             const c = document.createElement("canvas");
             c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(c.toDataURL("image/jpeg", 0.6));
+            resolve(c.toDataURL("image/jpeg", quality));
           };
           img.onerror = () => reject(new Error("Could not read the photo."));
           img.src = reader.result;
         };
         reader.onerror = () => reject(new Error("Could not read the file."));
         reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Could not read the video file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setUploadProgress(show, percent = 0, label = "") {
+      const wrap = document.getElementById("uploadProgressWrap");
+      const bar = document.getElementById("uploadProgressBar");
+      const text = document.getElementById("uploadProgressText");
+      wrap.classList.toggle("show", show);
+      bar.style.width = Math.max(0, Math.min(100, percent)) + "%";
+      text.textContent = label || ("Uploading video... " + Math.round(percent) + "%");
+    }
+
+    function uploadVideoToCloudinary(file, onProgress) {
+      return new Promise((resolve, reject) => {
+        const endpoint =
+          "https://api.cloudinary.com/v1_1/" +
+          encodeURIComponent(CLOUDINARY_CLOUD_NAME) +
+          "/video/upload";
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", endpoint, true);
+
+        xhr.upload.onprogress = (ev) => {
+          if (ev.lengthComputable && onProgress) {
+            onProgress(Math.round((ev.loaded / ev.total) * 100));
+          }
+        };
+
+        xhr.onload = () => {
+          let data = {};
+          try { data = JSON.parse(xhr.responseText || "{}"); } catch {}
+          if (xhr.status >= 200 && xhr.status < 300 && typeof data.secure_url === "string" && data.secure_url.startsWith("https://")) {
+            resolve(data.secure_url);
+          } else {
+            const msg = (data.error && data.error.message) ? data.error.message : ("Video upload failed (HTTP " + xhr.status + ").");
+            reject(new Error(msg));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error("Network error while uploading video. Check your internet connection."));
+        xhr.send(formData);
       });
     }
 
@@ -434,6 +916,27 @@
       pendingImgData = "";
       document.getElementById("pImg").value = "";
       document.getElementById("previewBox").classList.remove("show");
+    }
+
+    function clearSelectedPoster() {
+      pendingPosterData = "";
+      document.getElementById("sPosterFile").value = "";
+      document.getElementById("sPosterPreviewBox").classList.remove("show");
+    }
+
+    function clearSelectedVideo() {
+      if (selectedVideoPreviewUrl) {
+        try { URL.revokeObjectURL(selectedVideoPreviewUrl); } catch {}
+      }
+      selectedVideoFile = null;
+      selectedVideoPreviewUrl = "";
+      document.getElementById("sFile").value = "";
+      const preview = document.getElementById("sVideoPreview");
+      preview.pause();
+      preview.removeAttribute("src");
+      preview.load();
+      document.getElementById("sVideoPreviewBox").classList.remove("show");
+      setUploadProgress(false, 0, "");
     }
 
     function updateAuthUI() {
@@ -457,13 +960,10 @@
 
     document.getElementById("authBtn").onclick = async () => {
       try {
-        if (currentUser) {
-          await signOut(auth);
-        } else {
-          await signInWithPopup(auth, googleProvider);
-        }
+        if (currentUser) await signOut(auth);
+        else await signInWithPopup(auth, googleProvider);
       } catch (err) {
-        alert(err.message || "Sign in failed.");
+        alert((err && err.message ? err.message : "Sign in failed.") + " Open this page in Chrome if Spck Editor blocks Google Sign-In.");
       }
     };
 
@@ -474,16 +974,56 @@
       document.getElementById("previewText").textContent = "Preparing photo...";
       document.getElementById("previewBox").classList.add("show");
       try {
-        pendingImgData = await readImg(file);
+        pendingImgData = await readImg(file, 600, 0.6);
         document.getElementById("previewImg").src = pendingImgData;
         document.getElementById("previewText").textContent = "Photo ready";
+        addModal.classList.add("open");
       } catch (err) {
         clearSelectedImage();
         showErr("addErr", err.message);
       }
     });
 
+    document.getElementById("sFile").addEventListener("change", (e) => {
+      showErr("addShortErr", "");
+      const file = e.target.files && e.target.files[0];
+      if (!file) return clearSelectedVideo();
+      if (file.size > MAX_CLOUDINARY_VIDEO_BYTES) {
+        clearSelectedVideo();
+        showErr("addShortErr", "Please choose a video smaller than 100 MB.");
+        return;
+      }
+      if (selectedVideoPreviewUrl) {
+        try { URL.revokeObjectURL(selectedVideoPreviewUrl); } catch {}
+      }
+      selectedVideoFile = file;
+      selectedVideoPreviewUrl = URL.createObjectURL(file);
+      const preview = document.getElementById("sVideoPreview");
+      preview.src = selectedVideoPreviewUrl;
+      document.getElementById("sVideoPreviewText").textContent =
+        file.name + " (" + formatFileSize(file.size) + ")";
+      document.getElementById("sVideoPreviewBox").classList.add("show");
+    });
+
+    document.getElementById("sPosterFile").addEventListener("change", async (e) => {
+      showErr("addShortErr", "");
+      const file = e.target.files && e.target.files[0];
+      if (!file) return clearSelectedPoster();
+      document.getElementById("sPosterPreviewText").textContent = "Preparing photo...";
+      document.getElementById("sPosterPreviewBox").classList.add("show");
+      try {
+        pendingPosterData = await readImg(file, 520, 0.55);
+        document.getElementById("sPosterPreviewImg").src = pendingPosterData;
+        document.getElementById("sPosterPreviewText").textContent = "Photo ready";
+      } catch (err) {
+        clearSelectedPoster();
+        showErr("addShortErr", err.message);
+      }
+    });
+
     document.getElementById("clearImgBtn").onclick = clearSelectedImage;
+    document.getElementById("clearPosterBtn").onclick = clearSelectedPoster;
+    document.getElementById("clearVideoBtn").onclick = clearSelectedVideo;
 
     async function loadProducts() {
       try {
@@ -496,13 +1036,11 @@
           return {
             id: d.name.split("/").pop(),
             name: f.name ? f.name.stringValue : "",
-            price: f.price ? Number(f.price.doubleValue || f.price.integerValue || 0) : 0,
-            currency: f.currency ? f.currency.stringValue : "ETB",
             category: f.category ? f.category.stringValue : "Player",
             definition: f.definition ? f.definition.stringValue : "",
             imageUrl: isSafeImageUrl(rawUrl) ? rawUrl : "",
             ownerId: f.ownerId ? f.ownerId.stringValue : "",
-            createdAt: f.createdAt ? Number(f.createdAt.integerValue || f.createdAt.doubleValue || 0) : 0
+            createdAt: parseCreatedAt(f.createdAt)
           };
         }).sort((a, b) => b.createdAt - a.createdAt);
       } catch (e) {
@@ -513,11 +1051,193 @@
       }
     }
 
-    function render() {
-      const saved = getSaved();
+    async function loadShorts() {
+      try {
+        const res = await fetch(SHORTS_URL);
+        const data = await res.json();
+        const docs = data.documents || [];
+        allShorts = docs.map(d => {
+          const f = d.fields || {};
+          const rawVideo = f.videoUrl ? f.videoUrl.stringValue : "";
+          const rawPoster = f.posterUrl ? f.posterUrl.stringValue : "";
+          return {
+            id: d.name.split("/").pop(),
+            title: f.title ? f.title.stringValue : "f sport Post",
+            category: f.category ? f.category.stringValue : "Highlights",
+            caption: f.caption ? f.caption.stringValue : "",
+            videoUrl: isSafeVideoUrl(rawVideo) ? rawVideo : "",
+            posterUrl: isSafeImageUrl(rawPoster) ? rawPoster : "",
+            ownerId: f.ownerId ? f.ownerId.stringValue : "",
+            createdAt: parseCreatedAt(f.createdAt)
+          };
+        }).filter(s => s.videoUrl || s.posterUrl).sort((a, b) => b.createdAt - a.createdAt);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        isLoadingShorts = false;
+        render();
+      }
+    }
+
+    function openLightbox(src, title) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightboxTitle").textContent = title || "f sport";
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+      document.getElementById("lightboxImg").src = "";
+    }
+
+    function renderShorts() {
+      const feed = document.getElementById("shortsFeed");
+      feed.replaceChildren();
+
+      if (isLoadingShorts && !allShorts.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Loading videos and photos...";
+        feed.appendChild(empty);
+        return;
+      }
+
+      if (!allShorts.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No videos or photos yet. Sign in and tap Post to upload one from your phone.";
+        feed.appendChild(empty);
+        return;
+      }
+
+      allShorts.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "fb-card";
+
+        // Header: Avatar, Category, Time, optional owner/admin Delete (NO Like / Comment / Follow)
+        const header = document.createElement("div");
+        header.className = "fb-header";
+
+        const author = document.createElement("div");
+        author.className = "fb-author";
+        const avatar = document.createElement("span");
+        avatar.className = "fb-avatar";
+        avatar.textContent = (item.category || "f").charAt(0).toUpperCase();
+        const metaWrap = document.createElement("div");
+        metaWrap.className = "fb-author-meta";
+        const authorName = document.createElement("div");
+        authorName.className = "fb-author-name";
+        authorName.textContent = "f sport";
+        const submeta = document.createElement("div");
+        submeta.className = "fb-submeta";
+        const badge = document.createElement("span");
+        badge.className = "fb-badge";
+        badge.textContent = item.category || "Highlights";
+        const time = document.createElement("span");
+        time.textContent = formatTimeAgo(item.createdAt);
+        submeta.append(badge, time);
+        metaWrap.append(authorName, submeta);
+        author.append(avatar, metaWrap);
+        header.appendChild(author);
+
+        if (canDeleteItem(item)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-btn";
+          delBtn.textContent = "Delete";
+          delBtn.onclick = () => {
+            pendingDeleteTarget = { type: "short", item };
+            document.getElementById("delTitle").textContent = "Delete Post";
+            document.getElementById("delText").textContent = 'Delete "' + item.title + '"?';
+            showErr("delErr", "");
+            document.getElementById("delModal").classList.add("open");
+          };
+          header.appendChild(delBtn);
+        }
+
+        // Title & Caption above media (Facebook style)
+        const textWrap = document.createElement("div");
+        textWrap.className = "fb-text";
+        const title = document.createElement("h3");
+        title.className = "fb-title";
+        title.textContent = item.title;
+        textWrap.appendChild(title);
+        if (item.caption) {
+          const cap = document.createElement("p");
+          cap.className = "fb-caption";
+          cap.textContent = item.caption;
+          textWrap.appendChild(cap);
+        }
+
+        // Media: Uploaded Video (or legacy YouTube link) OR Photo
+        const media = document.createElement("div");
+        media.className = "fb-media";
+
+        if (item.videoUrl) {
+          const ytEmbed = getYouTubeEmbedUrl(item.videoUrl);
+          if (ytEmbed) {
+            const wrap = document.createElement("div");
+            wrap.className = "fb-iframe-wrap";
+            const iframe = document.createElement("iframe");
+            iframe.src = ytEmbed;
+            iframe.title = item.title;
+            iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+            iframe.allowFullscreen = true;
+            iframe.loading = "lazy";
+            iframe.referrerPolicy = "strict-origin-when-cross-origin";
+            wrap.appendChild(iframe);
+            media.appendChild(wrap);
+          } else {
+            const video = document.createElement("video");
+            video.src = item.videoUrl;
+            video.controls = true;
+            video.playsInline = true;
+            video.preload = "metadata";
+            if (item.posterUrl) video.poster = item.posterUrl;
+            video.onerror = () => {
+              const errBox = document.createElement("div");
+              errBox.className = "fb-media-err";
+              errBox.textContent = "Could not play this video here.";
+              if (item.videoUrl.startsWith("https://")) {
+                const br = document.createElement("br");
+                const link = document.createElement("a");
+                link.href = item.videoUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Open video";
+                errBox.append(br, link);
+              }
+              media.replaceChildren(errBox);
+            };
+            media.appendChild(video);
+          }
+        } else if (item.posterUrl) {
+          const img = document.createElement("img");
+          img.src = item.posterUrl;
+          img.alt = item.title;
+          img.loading = "lazy";
+          img.onclick = () => openLightbox(item.posterUrl, item.title);
+          img.onerror = () => {
+            const errBox = document.createElement("div");
+            errBox.className = "fb-media-err";
+            errBox.textContent = "Image could not be loaded.";
+            media.replaceChildren(errBox);
+          };
+          media.appendChild(img);
+        }
+
+        card.append(header, textWrap, media);
+        feed.appendChild(card);
+      });
+    }
+
+    function renderGallery() {
+      const saved = getList(SAVED_KEY);
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const sort = document.getElementById("sortSelect").value;
-      document.getElementById("heroCard").style.display = activeTab === "home" ? "block" : "none";
+      const isUploadTab = activeTab === "upload";
+      document.getElementById("heroCard").style.display = isUploadTab ? "block" : "none";
+      document.getElementById("photoUploadBar").style.display = isUploadTab ? "flex" : "none";
 
       const cats = ["All", ...new Set(allItems.map(i => i.category || "Player"))];
       const catBar = document.getElementById("catBar");
@@ -528,7 +1248,7 @@
           btn.type = "button";
           btn.className = "cat-btn" + (activeCat === c ? " active" : "");
           btn.textContent = c;
-          btn.onclick = () => { activeCat = c; render(); };
+          btn.onclick = () => { activeCat = c; renderGallery(); };
           catBar.appendChild(btn);
         });
       }
@@ -539,8 +1259,8 @@
         const okQ = !q || i.name.toLowerCase().includes(q) || i.definition.toLowerCase().includes(q);
         return okTab && okCat && okQ;
       });
-      if (sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
-      if (sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
+      if (sort === "newest") filtered.sort((a, b) => b.createdAt - a.createdAt);
+      if (sort === "name-asc") filtered.sort((a, b) => a.name.localeCompare(b.name));
 
       const grid = document.getElementById("grid");
       grid.replaceChildren();
@@ -562,7 +1282,7 @@
         empty.className = "empty";
         empty.textContent = activeTab === "saved"
           ? "No saved players yet."
-          : "No players yet. Sign in and tap + above to upload one.";
+          : "No players yet. Sign in and tap Upload Photo or + above.";
         grid.appendChild(empty);
         return;
       }
@@ -578,6 +1298,8 @@
           const img = document.createElement("img");
           img.src = item.imageUrl;
           img.alt = item.name;
+          img.onclick = () => openLightbox(item.imageUrl, item.name);
+          img.style.cursor = "zoom-in";
           img.onerror = () => {
             media.classList.remove("has-img");
             img.remove();
@@ -594,9 +1316,9 @@
         fav.className = "fav-btn" + (isSaved ? " saved" : "");
         fav.textContent = isSaved ? "♥" : "♡";
         fav.onclick = () => {
-          const cur = getSaved();
-          setSaved(cur.includes(item.id) ? cur.filter(id => id !== item.id) : [...cur, item.id]);
-          render();
+          const cur = getList(SAVED_KEY);
+          setList(SAVED_KEY, cur.includes(item.id) ? cur.filter(id => id !== item.id) : [...cur, item.id]);
+          renderGallery();
         };
         media.appendChild(fav);
 
@@ -612,33 +1334,37 @@
         def.className = "card-def";
         def.textContent = item.definition;
 
-        const foot = document.createElement("div");
-        foot.className = "card-foot";
-        const price = document.createElement("span");
-        price.className = "price";
-        price.textContent = formatMoney(item.price, item.currency);
-        foot.append(price);
+        body.append(meta, title, def);
 
-        // Owner or Admin (server Rules enforce real permission)
         if (canDeleteItem(item)) {
+          const foot = document.createElement("div");
+          foot.className = "card-foot";
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "del-btn";
           delBtn.textContent = "Delete";
           delBtn.onclick = () => {
-            pendingDeleteItem = item;
+            pendingDeleteTarget = { type: "player", item };
+            document.getElementById("delTitle").textContent = "Delete Player";
             document.getElementById("delText").textContent = 'Delete "' + item.name + '"?';
             showErr("delErr", "");
-            document.getElementById("delForm").reset();
             document.getElementById("delModal").classList.add("open");
           };
           foot.append(delBtn);
+          body.append(foot);
         }
 
-        body.append(meta, title, def, foot);
         card.append(media, body);
         grid.appendChild(card);
       });
+    }
+
+    function render() {
+      const isHome = activeTab === "home";
+      document.getElementById("shortsSection").style.display = isHome ? "block" : "none";
+      document.getElementById("gallerySection").style.display = isHome ? "none" : "block";
+      if (isHome) renderShorts();
+      else renderGallery();
     }
 
     document.getElementById("themeBtn").onclick = () => {
@@ -650,12 +1376,13 @@
       btn.onclick = () => {
         activeTab = btn.dataset.tab;
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
-        if (activeTab === "search") document.getElementById("searchInput").focus();
         render();
+        if (activeTab === "search") document.getElementById("searchInput").focus();
       };
     });
 
     const addModal = document.getElementById("addModal");
+    const addShortModal = document.getElementById("addShortModal");
     const delModal = document.getElementById("delModal");
 
     function closeAdd() {
@@ -664,29 +1391,61 @@
       clearSelectedImage();
       showErr("addErr", "");
     }
+    function closeAddShort() {
+      addShortModal.classList.remove("open");
+      document.getElementById("addShortForm").reset();
+      clearSelectedVideo();
+      clearSelectedPoster();
+      showErr("addShortErr", "");
+    }
     function closeDel() {
       delModal.classList.remove("open");
       document.getElementById("delForm").reset();
       showErr("delErr", "");
-      pendingDeleteItem = null;
+      pendingDeleteTarget = null;
+    }
+
+    async function ensureSignedIn() {
+      if (currentUser) return true;
+      try {
+        await signInWithPopup(auth, googleProvider);
+        return true;
+      } catch {
+        alert("Sign in failed. Open this page in Chrome if Spck Editor blocks Google Sign-In.");
+        return false;
+      }
     }
 
     document.getElementById("openAddBtn").onclick = async () => {
-      if (!currentUser) {
-        try {
-          await signInWithPopup(auth, googleProvider);
-        } catch {
-          return;
-        }
-      }
-      addModal.classList.add("open");
+      if (await ensureSignedIn()) addModal.classList.add("open");
     };
+    document.getElementById("quickOpenFormBtn").onclick = async () => {
+      if (await ensureSignedIn()) addModal.classList.add("open");
+    };
+    document.getElementById("quickUploadPhotoBtn").onclick = async () => {
+      if (await ensureSignedIn()) document.getElementById("pImg").click();
+    };
+    const openComposer = async () => {
+      if (await ensureSignedIn()) {
+        showErr("addShortErr", "");
+        addShortModal.classList.add("open");
+      }
+    };
+    document.getElementById("openAddShortBtn").onclick = openComposer;
+    document.getElementById("composerTrigger").onclick = openComposer;
+
     document.getElementById("closeAddBtn").onclick = closeAdd;
     document.getElementById("cancelAddBtn").onclick = closeAdd;
+    document.getElementById("closeAddShortBtn").onclick = closeAddShort;
+    document.getElementById("cancelAddShortBtn").onclick = closeAddShort;
     document.getElementById("closeDelBtn").onclick = closeDel;
     document.getElementById("cancelDelBtn").onclick = closeDel;
-    document.getElementById("searchInput").oninput = render;
-    document.getElementById("sortSelect").onchange = render;
+    document.getElementById("closeLightboxBtn").onclick = closeLightbox;
+    document.getElementById("lightbox").onclick = (e) => {
+      if (e.target.id === "lightbox") closeLightbox();
+    };
+    document.getElementById("searchInput").oninput = renderGallery;
+    document.getElementById("sortSelect").onchange = renderGallery;
 
     document.getElementById("addForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -695,9 +1454,7 @@
       btn.disabled = true;
       btn.textContent = "Uploading...";
       try {
-        if (!currentUser) {
-          throw new Error("Please sign in with Google first.");
-        }
+        if (!currentUser) throw new Error("Please sign in with Google first (open in Chrome if using Spck preview).");
         const urlInput = document.getElementById("pImgUrl").value.trim();
         if (!pendingImgData && urlInput && !urlInput.startsWith("https://")) {
           throw new Error("Image URL must start with https://");
@@ -714,8 +1471,6 @@
           body: JSON.stringify({
             fields: {
               name: { stringValue: document.getElementById("pName").value.trim() },
-              price: { doubleValue: Number(document.getElementById("pPrice").value) },
-              currency: { stringValue: document.getElementById("pCurrency").value || "ETB" },
               category: { stringValue: document.getElementById("pCat").value.trim() || "Player" },
               definition: { stringValue: document.getElementById("pDef").value.trim() },
               imageUrl: { stringValue: finalImg },
@@ -726,6 +1481,8 @@
         });
         if (!res.ok) throw new Error("Upload failed (check sign-in or Firestore Rules).");
         closeAdd();
+        activeTab = "upload";
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "upload"));
         await loadProducts();
       } catch (err) {
         showErr("addErr", err.message);
@@ -735,31 +1492,124 @@
       }
     };
 
+    document.getElementById("addShortForm").onsubmit = async (e) => {
+      e.preventDefault();
+      showErr("addShortErr", "");
+      const btn = document.getElementById("postShortBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading...";
+      try {
+        if (!currentUser) {
+          throw new Error("Please sign in with Google first (open this page in Chrome if using Spck Editor).");
+        }
+
+        const title = document.getElementById("sTitle").value.trim();
+        const category = document.getElementById("sCat").value.trim() || "Highlights";
+        const caption = document.getElementById("sCaption").value.trim();
+        const videoUrlInput = document.getElementById("sVideoUrl").value.trim();
+        const posterUrlInput = document.getElementById("sPosterUrl").value.trim();
+
+        if (!pendingPosterData && posterUrlInput && !posterUrlInput.startsWith("https://")) {
+          throw new Error("Image URL must start with https://");
+        }
+        const finalPoster = pendingPosterData || posterUrlInput;
+
+        let finalVideo = "";
+        if (selectedVideoFile) {
+          if (isCloudinaryConfigured()) {
+            setUploadProgress(true, 1, "Uploading video... 1%");
+            finalVideo = await uploadVideoToCloudinary(selectedVideoFile, (pct) => {
+              setUploadProgress(true, pct, "Uploading video... " + pct + "%");
+            });
+            setUploadProgress(true, 100, "Saving post to Firebase...");
+          } else if (selectedVideoFile.size <= MAX_FIRESTORE_VIDEO_BYTES) {
+            setUploadProgress(true, 50, "Preparing small video...");
+            const dataUrl = await readFileAsDataUrl(selectedVideoFile);
+            if (!/^data:video\/(mp4|webm|quicktime|3gpp);base64,/i.test(dataUrl)) {
+              throw new Error("Use an MP4, WebM, MOV, or 3GP video file.");
+            }
+            finalVideo = dataUrl;
+          } else {
+            throw new Error(
+              "To upload videos over 600 KB directly from your phone, paste your free Cloudinary Cloud Name and Unsigned Upload Preset at the top of the script."
+            );
+          }
+        } else if (videoUrlInput) {
+          if (!videoUrlInput.startsWith("https://")) {
+            throw new Error("Video URL must start with https://");
+          }
+          finalVideo = videoUrlInput;
+        }
+
+        if (!finalVideo && !finalPoster) {
+          throw new Error("Choose a video or photo from your phone first.");
+        }
+
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(SHORTS_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + idToken
+          },
+          body: JSON.stringify({
+            fields: {
+              title: { stringValue: title },
+              category: { stringValue: category },
+              caption: { stringValue: caption },
+              videoUrl: { stringValue: finalVideo },
+              posterUrl: { stringValue: finalPoster },
+              ownerId: { stringValue: currentUser.uid },
+              createdAt: { integerValue: String(Date.now()) }
+            }
+          })
+        });
+        if (!res.ok) throw new Error("Could not save post (check Firestore Rules for shorts).");
+        closeAddShort();
+        await loadShorts();
+      } catch (err) {
+        setUploadProgress(false, 0, "");
+        showErr("addShortErr", err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Post";
+      }
+    };
+
     document.getElementById("delForm").onsubmit = async (e) => {
       e.preventDefault();
       showErr("delErr", "");
       try {
-        if (!currentUser || !pendingDeleteItem || !canDeleteItem(pendingDeleteItem)) {
-          throw new Error("Only the owner or admin can delete this player.");
+        if (!pendingDeleteTarget) return;
+        const { type, item } = pendingDeleteTarget;
+
+        if (!currentUser || !canDeleteItem(item)) {
+          throw new Error("Only the owner or admin can delete this item.");
         }
-        const targetId = pendingDeleteItem.id;
+        const targetId = item.id;
+        const endpoint = type === "short" ? SHORTS_URL : DB_URL;
         const idToken = await currentUser.getIdToken();
-        const res = await fetch(DB_URL + "/" + targetId, {
+        const res = await fetch(endpoint + "/" + targetId, {
           method: "DELETE",
-          headers: {
-            "Authorization": "Bearer " + idToken
-          }
+          headers: { "Authorization": "Bearer " + idToken }
         });
         if (!res.ok) throw new Error("Delete failed (check ownership or Firestore Rules).");
-        setSaved(getSaved().filter(id => id !== targetId));
-        closeDel();
-        await loadProducts();
+
+        if (type === "player") {
+          setList(SAVED_KEY, getList(SAVED_KEY).filter(id => id !== targetId));
+          closeDel();
+          await loadProducts();
+        } else {
+          closeDel();
+          await loadShorts();
+        }
       } catch (err) {
         showErr("delErr", err.message);
       }
     };
 
     render();
+    loadShorts();
     loadProducts();
   </script>
   <script data-goatcounter="https://fsport.goatcounter.com/count"
