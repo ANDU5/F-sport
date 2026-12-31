@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" class="dark">
 <head>
+  <link rel="manifest" href="manifest.json">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>f sport | Player Photo Gallery</title>
@@ -1614,5 +1615,10 @@
   </script>
   <script data-goatcounter="https://fsport.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </body>
 </html>
